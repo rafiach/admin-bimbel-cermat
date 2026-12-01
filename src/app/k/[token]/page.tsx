@@ -47,8 +47,8 @@ export async function generateMetadata({
   const nama = data.tipe === "privat" ? data.laporan.kelas.siswa.nama : data.laporan.kelompok.nama;
   const total =
     data.tipe === "privat"
-      ? tagihanPrivat(data.laporan.jumlahHadir, data.laporan.jumlahIzin, data.laporan.kelas.biayaOrtu, cfg.feeIzinOrtu)
-      : hitungKelompok(data.laporan, cfg.feeIzinOrtu).totalTagihan;
+      ? tagihanPrivat(data.laporan.jumlahHadir, data.laporan.jumlahIzin, data.laporan.kelas.biayaOrtu, cfg.feeIzin)
+      : hitungKelompok(data.laporan, cfg.feeIzin).totalTagihan;
 
   const title = `Kwitansi ${cfg.namaBimbel} — ${nama}, ${BULAN[l.bulan - 1]} ${l.tahun}`;
   const description = `Total tagihan Rp ${total.toLocaleString("id-ID")} · ${

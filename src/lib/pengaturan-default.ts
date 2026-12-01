@@ -1,6 +1,5 @@
 export type Pengaturan = {
-  feeIzinOrtu: number;
-  feeIzinTutor: number;
+  feeIzin: number;
   infoPembayaran: string;
   templatePesanBelumLunas: string;
   templatePesanLunas: string;
@@ -22,8 +21,7 @@ export const PLACEHOLDER_INFO = [
 ] as const;
 
 export const PENGATURAN_DEFAULT: Pengaturan = {
-  feeIzinOrtu: 10000,
-  feeIzinTutor: 10000,
+  feeIzin: 10000,
   infoPembayaran: "[ISI INFO REKENING DI MENU PENGATURAN]",
   templatePesanBelumLunas: [
     "Halo {sapaan}, [GREETING PLACEHOLDER]",

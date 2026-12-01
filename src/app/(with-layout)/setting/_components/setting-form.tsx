@@ -72,24 +72,14 @@ export function SettingForm({ initial, appUrl }: { initial: Pengaturan; appUrl: 
     <form action={formAction} className="space-y-6">
       <div className={cardClass}>
         <h4 className="mb-5 font-bold text-dark dark:text-white">Fee Izin Mendadak</h4>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <InputGroup
-            label="Ditagih ke ortu (per izin)"
-            name="feeIzinOrtu"
-            type="number"
-            placeholder="10000"
-            defaultValue={String(initial.feeIzinOrtu)}
-            required
-          />
-          <InputGroup
-            label="Dibayar ke tutor (per izin)"
-            name="feeIzinTutor"
-            type="number"
-            placeholder="10000"
-            defaultValue={String(initial.feeIzinTutor)}
-            required
-          />
-        </div>
+        <InputGroup
+          label="Fee per izin (ditagih ke ortu & dibayar ke tutor)"
+          name="feeIzin"
+          type="number"
+          placeholder="10000"
+          defaultValue={String(initial.feeIzin)}
+          required
+        />
         <p className="mt-3 text-xs text-dark-6">
           Berlaku ke semua kwitansi. Generate ulang kwitansi lama sebelum dikirim ketika ada perubahan fee
         </p>

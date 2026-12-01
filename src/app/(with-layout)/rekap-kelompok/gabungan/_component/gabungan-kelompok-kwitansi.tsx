@@ -7,6 +7,7 @@ import { linkGabungan, pesanKwitansi } from "@/lib/wa-kwitansi";
 import { useState } from "react";
 import { DownloadButton } from "../../../rekap/_component/download-button";
 import { Pengaturan } from "@/lib/pengaturan-default";
+import { FeeTutorItem, InfoFeeTutor } from "@/components/kwitansi/info-fee-tutor";
 
 export function GabunganKelompokKwitansi({
   namaKelompok,
@@ -18,6 +19,7 @@ export function GabunganKelompokKwitansi({
   items,
   filenamePrefix,
   cfg,
+  feeTutorItems
 }: {
   namaKelompok: string;
   namaAnggota: string;
@@ -28,6 +30,7 @@ export function GabunganKelompokKwitansi({
   items: ItemGabunganKelompok[];
   filenamePrefix: string;
   cfg: Pengaturan;
+  feeTutorItems: FeeTutorItem[]
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>(
     items.filter((i) => i.statusBayarOrtu !== "lunas").map((i) => i.id),
@@ -88,6 +91,9 @@ export function GabunganKelompokKwitansi({
           <div className="print:hidden mt-5 flex items-center justify-end gap-2">
             <KirimWAButton nomor={nomor} pesan={pesan} />
             <DownloadButton filename={filenamePrefix} />
+          </div>
+          <div className="mt-5">
+            <InfoFeeTutor items={feeTutorItems.filter((f) => selectedIds.includes(f.id))} />
           </div>
 
           <div className="mt-5">

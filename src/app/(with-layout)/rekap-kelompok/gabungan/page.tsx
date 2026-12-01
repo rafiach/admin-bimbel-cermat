@@ -5,6 +5,7 @@ import { toItemKelompok } from "@/lib/kwitansi";
 import { nomorDariWaLink } from "@/lib/wa-kwitansi";
 import { waLink } from "@/lib/phone";
 import { getPengaturan } from "@/lib/pengaturan";
+import { FeeTutorItem } from "@/components/kwitansi/info-fee-tutor";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Kwitansi Gabungan Kelompok" };
@@ -14,7 +15,7 @@ const BULAN = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const cfg = await getPengaturan();
+
 
 export default async function KwitansiGabunganKelompokPage({
   searchParams,
@@ -22,6 +23,7 @@ export default async function KwitansiGabunganKelompokPage({
   searchParams: Promise<{ kelompokId?: string; bulan?: string; tahun?: string }>;
 }) {
   const params = await searchParams;
+  const cfg = await getPengaturan();
   const kelompokList = await db.kelompok.findMany({ orderBy: { nama: "asc" } });
 
   const kelompokId = params.kelompokId;
@@ -40,7 +42,31 @@ export default async function KwitansiGabunganKelompokPage({
   const namaKelompok = laporan[0]?.kelompok.nama;
   const tutorNama = laporan[0]?.kelompok.tutor.nama;
 
-  const items = laporan.map((l) => toItemKelompok(l, cfg.feeIzinOrtu));
+  const items = laporan.map((l) => toItemKelompok(l, cfg.feeIzin));
+  const feeTutorItems: FeeTutorItem[] = laporan.map((l) => {
+    const feeKelompok = l.jumlahKelompok * l.kelompok.feeTutorKelompok;
+    const individu = l.anggotaLaporan
+      .filter((a) => a.jumlahIndividu > 0)
+      .map((a) => {
+        const ag = l.kelompok.anggota.find((x) => x.siswaId === a.siswaId);
+        return { nama: a.siswa.nama, jumlah: a.jumlahIndividu, fee: ag?.feeTutor ?? 0 };
+      });
+    const feeIndividu = individu.reduce((s, b) => s + b.jumlah * b.fee, 0);
+    const feeIzin = l.jumlahIzin * cfg.feeIzin;
+
+    return {
+      id: l.id,
+      tutorNama: l.kelompok.tutor.nama,
+      label: `${l.kelompok.tutor.nama} — ${l.mingguKe > 0 ? `Minggu ke-${l.mingguKe}` : "Bulanan"}`,
+      rincian:
+        `${l.jumlahKelompok}x kelompok @Rp ${l.kelompok.feeTutorKelompok.toLocaleString("id-ID")}` +
+        individu.map((b) => ` + ${b.jumlah}x ${b.nama} @Rp ${b.fee.toLocaleString("id-ID")}`).join("") +
+        (l.jumlahIzin > 0 ? ` + ${l.jumlahIzin}x @Rp ${cfg.feeIzin.toLocaleString("id-ID")} (izin)` : ""),
+      total: feeKelompok + feeIndividu + feeIzin,
+      norekTutor: l.norekTutor,
+      statusBayarTutor: l.statusBayarTutor,
+    };
+  });
 
   return (
     <div className="space-y-5.5">
@@ -89,6 +115,7 @@ export default async function KwitansiGabunganKelompokPage({
           items={items}
           filenamePrefix={`kwitansi-gabungan-${namaKelompok}-${BULAN[bulan - 1]}-${tahun}`}
           cfg={cfg}
+          feeTutorItems={feeTutorItems}
         />
       )}
 

@@ -23,13 +23,13 @@ const BULAN = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const cfg = await getPengaturan();
 export default async function RekapPage({
   searchParams,
 }: {
   searchParams: Promise<{ bulan?: string; tahun?: string }>;
 }) {
   const params = await searchParams;
+  const cfg = await getPengaturan();
   const { bulan, tahun, isDefault } = resolvePeriode(params);
 
   const laporan = await db.laporanBulanan.findMany({
@@ -39,8 +39,8 @@ export default async function RekapPage({
   });
 
   const rows = laporan.map((l) => {
-    const tagihanOrtu = l.jumlahHadir * l.kelas.biayaOrtu + l.jumlahIzin * cfg.feeIzinOrtu;
-    const feeTutor = l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzinTutor;
+    const tagihanOrtu = l.jumlahHadir * l.kelas.biayaOrtu + l.jumlahIzin * cfg.feeIzin;
+    const feeTutor = l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzin;
     return { ...l, tagihanOrtu, feeTutor };
   });
 

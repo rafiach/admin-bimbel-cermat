@@ -132,6 +132,7 @@ export async function createLaporan(
       }
     });
   } catch (e: any) {
+    console.error("createLaporan error:", e); 
     if (e.code === "P2002") {
       if (tipePeriode === "mingguan" && mingguKe > 0) {
         return { success: false, message: `Laporan minggu ke-${mingguKe} buat siswa & bulan ini udah pernah diisi.` };
@@ -247,6 +248,7 @@ export async function createLaporanKelompok(
       await tx.laporanKelompok.create({ data });
     });
   } catch (e: any) {
+    console.error("createLaporan error:", e); 
     if (e.code === "P2002") {
       if (tipePeriode === "mingguan" && mingguKe > 0) {
         return { success: false, message: `Laporan minggu ke-${mingguKe} buat kelompok & bulan ini udah pernah diisi.` };
@@ -355,6 +357,7 @@ export async function updateLaporan(
       });
     });
   } catch (e: any) {
+    console.error("createLaporan error:", e); 
     if (e.code === "P2002") {
       if (tipePeriode === "mingguan" && mingguKe > 0) {
         return { success: false, message: `Laporan minggu ke-${mingguKe} buat siswa & bulan ini udah pernah diisi.` };
@@ -482,6 +485,7 @@ export async function updateLaporanKelompok(
       });
     });
   } catch (e: any) {
+    console.error("createLaporan error:", e); 
     if (e.code === "P2002") {
       if (tipePeriode === "mingguan" && mingguKe > 0) {
         return { success: false, message: `Laporan minggu ke-${mingguKe} buat kelompok & bulan ini udah pernah diisi.` };

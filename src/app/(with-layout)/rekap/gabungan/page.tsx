@@ -5,10 +5,11 @@ import { toItemPrivat } from "@/lib/kwitansi";
 import { nomorDariWaLink } from "@/lib/wa-kwitansi";
 import { waLink } from "@/lib/phone";
 import { getPengaturan } from "@/lib/pengaturan";
+import { FeeTutorItem } from "@/components/kwitansi/info-fee-tutor";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Kwitansi Gabungan" };
-const cfg = await getPengaturan();
+
 const BULAN = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
@@ -20,6 +21,7 @@ export default async function KwitansiGabunganPage({
   searchParams: Promise<{ siswaId?: string; bulan?: string; tahun?: string }>;
 }) {
   const params = await searchParams;
+  const cfg = await getPengaturan();
   const siswaList = await db.siswa.findMany({ orderBy: { nama: "asc" } });
 
   const siswaId = params.siswaId;
@@ -38,6 +40,17 @@ export default async function KwitansiGabunganPage({
   const namaSiswa = laporan[0]?.kelas.siswa.nama;
 
   const items = laporan.map(toItemPrivat);
+  const feeTutorItems: FeeTutorItem[] = laporan.map((l) => ({
+    id: l.id,
+    tutorNama: l.kelas.tutor.nama,
+    label: `${l.kelas.tutor.nama} — ${l.mingguKe > 0 ? `Minggu ke-${l.mingguKe}` : "Bulanan"}`,
+    rincian:
+      `${l.jumlahHadir}x @Rp ${l.kelas.feeTutor.toLocaleString("id-ID")}` +
+      (l.jumlahIzin > 0 ? ` + ${l.jumlahIzin}x @Rp ${cfg.feeIzin.toLocaleString("id-ID")} (izin)` : ""),
+    total: l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzin,
+    norekTutor: l.norekTutor,
+    statusBayarTutor: l.statusBayarTutor,
+  }));
 
   return (
     <div className="space-y-5.5">
@@ -83,6 +96,7 @@ export default async function KwitansiGabunganPage({
           items={items}
           filenamePrefix={`kwitansi-gabungan-${namaSiswa}-${BULAN[bulan - 1]}-${tahun}`}
           cfg={cfg}
+          feeTutorItems={feeTutorItems}
         />
       )}
 

@@ -28,7 +28,7 @@ export function KwitansiGabunganPrivat({
   if (items.length === 0) return null;
 
   const total = items.reduce(
-    (s, i) => s + tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzinOrtu),
+    (s, i) => s + tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzin),
     0,
   );
   const lunas = items.every((i) => i.statusBayarOrtu === "lunas");
@@ -59,7 +59,7 @@ export function KwitansiGabunganPrivat({
                 {i.jumlahHadir}x{i.jumlahIzin > 0 && <span className="text-dark-6"> + {i.jumlahIzin}x izin</span>}
               </td>
               <td className="py-2 text-right text-dark">
-                Rp {tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzinOrtu).toLocaleString("id-ID")}
+                Rp {tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzin).toLocaleString("id-ID")}
               </td>
             </tr>
           ))}

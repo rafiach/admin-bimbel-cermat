@@ -25,7 +25,7 @@ export type KwitansiPrivatData = {
 
 export function KwitansiPrivat({ laporan, cfg }: { laporan: KwitansiPrivatData; cfg: Pengaturan }) {
   const { kelas } = laporan;
-  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzinOrtu);
+  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzin);
 
   return (
     <KwitansiFrame subtitle={cfg.subjudulPrivat} cfg={cfg}>
@@ -52,7 +52,7 @@ export function KwitansiPrivat({ laporan, cfg }: { laporan: KwitansiPrivatData; 
             <tr className="border-b border-stroke">
               <td className="py-2 text-dark">Izin Mendadak</td>
               <td className="py-2 text-right text-dark-6">
-                {laporan.jumlahIzin}x @Rp {cfg.feeIzinOrtu.toLocaleString("id-ID")}
+                {laporan.jumlahIzin}x @Rp {cfg.feeIzin.toLocaleString("id-ID")}
               </td>
             </tr>
           )}

@@ -27,7 +27,7 @@ export type KwitansiKelompokData = {
 
 export function KwitansiKelompok({ laporan, cfg }: { laporan: KwitansiKelompokData; cfg: Pengaturan }) {
   const { hargaKelompok, subtotalKelompok, feeIzin, barisIndividu, totalTagihan } =
-    hitungKelompok(laporan, cfg.feeIzinOrtu);
+    hitungKelompok(laporan, cfg.feeIzin);
   const namaAnggota = laporan.kelompok.anggota.map((a) => a.siswa.nama).join(" & ");
 
   return (
@@ -57,7 +57,7 @@ export function KwitansiKelompok({ laporan, cfg }: { laporan: KwitansiKelompokDa
             <tr className="border-b border-stroke">
               <td className="py-2 text-dark">Izin Mendadak</td>
               <td className="py-2 text-center text-dark-6">
-                {laporan.jumlahIzin}x @Rp{cfg.feeIzinOrtu.toLocaleString("id-ID")}
+                {laporan.jumlahIzin}x @Rp{cfg.feeIzin.toLocaleString("id-ID")}
               </td>
               <td className="py-2 text-right text-dark-6">Rp {feeIzin.toLocaleString("id-ID")}</td>
             </tr>

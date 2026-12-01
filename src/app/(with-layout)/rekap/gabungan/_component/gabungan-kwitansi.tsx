@@ -8,6 +8,7 @@ import { useState } from "react";
 import { DownloadButton } from "../../_component/download-button";
 import { linkGabungan, pesanKwitansi } from "@/lib/wa-kwitansi";
 import { Pengaturan } from "@/lib/pengaturan-default";
+import { FeeTutorItem, InfoFeeTutor } from "@/components/kwitansi/info-fee-tutor";
 
 export function GabunganKwitansi({
   namaSiswa,
@@ -17,6 +18,7 @@ export function GabunganKwitansi({
   items,
   filenamePrefix,
   cfg,
+  feeTutorItems
 }: {
   namaSiswa: string;
   namaOrtu: string | null;
@@ -25,6 +27,7 @@ export function GabunganKwitansi({
   items: ItemGabunganPrivat[];
   filenamePrefix: string;
   cfg: Pengaturan;
+  feeTutorItems : FeeTutorItem[];
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>(
     items.filter((i) => i.statusBayarOrtu !== "lunas").map((i) => i.id),
@@ -41,7 +44,7 @@ export function GabunganKwitansi({
     namaPenerima: namaOrtu,
     namaSiswa,
     periode: periodeLabel,
-    total: totalGabunganPrivat(selectedItems, cfg.feeIzinOrtu),
+    total: totalGabunganPrivat(selectedItems, cfg.feeIzin),
     lunas: selectedItems.every((i) => i.statusBayarOrtu === "lunas"),
     link: linkGabungan(selectedItems.map((i) => i.shareToken)),
   },
@@ -85,6 +88,9 @@ export function GabunganKwitansi({
           <div className="print:hidden mt-5 flex items-center justify-end gap-2">
             <KirimWAButton nomor={nomor} pesan={pesan} />
             <DownloadButton filename={filenamePrefix} />
+          </div>
+          <div className="mt-5">
+            <InfoFeeTutor items={feeTutorItems.filter((f) => selectedIds.includes(f.id))} />
           </div>
 
           <div className="mt-5">

@@ -21,7 +21,7 @@ const BULAN = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const cfg = await getPengaturan();
+
 
 export default async function RekapKelompokPage({
   searchParams,
@@ -29,6 +29,7 @@ export default async function RekapKelompokPage({
   searchParams: Promise<{ bulan?: string; tahun?: string }>;
 }) {
   const params = await searchParams;
+  const cfg = await getPengaturan();
   const { bulan, tahun, isDefault } = resolvePeriode(params);
 
   const laporan = await db.laporanKelompok.findMany({
@@ -40,7 +41,7 @@ export default async function RekapKelompokPage({
   const rows = laporan.map((l) => {
     const hargaKelompok = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
     const totalKelompok = l.jumlahKelompok * hargaKelompok;
-    const feeIzinKelompok = l.jumlahIzin * cfg.feeIzinOrtu;
+    const feeIzinKelompok = l.jumlahIzin * cfg.feeIzin;
     const totalIndividu = l.anggotaLaporan.reduce((sum, a) => {
       const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
       return sum + a.jumlahIndividu * (anggota?.hargaPrivat ?? 0);
@@ -51,7 +52,7 @@ export default async function RekapKelompokPage({
       const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
       return sum + a.jumlahIndividu * (anggota?.feeTutor ?? 0);
     }, 0);
-    const feeIzinTutor = l.jumlahIzin * cfg.feeIzinTutor;
+    const feeIzinTutor = l.jumlahIzin * cfg.feeIzin;
 
     const totalTagihan = totalKelompok + totalIndividu + feeIzinKelompok;
     const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor;

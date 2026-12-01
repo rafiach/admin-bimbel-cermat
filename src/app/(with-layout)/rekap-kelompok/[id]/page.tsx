@@ -18,7 +18,7 @@ const BULAN = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const cfg = await getPengaturan();
+
 
 export default async function DetailRekapKelompokPage({
   params,
@@ -26,6 +26,7 @@ export default async function DetailRekapKelompokPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const cfg = await getPengaturan();
   const laporan = await db.laporanKelompok.findUnique({
     where: { id },
     include: {
@@ -38,7 +39,7 @@ export default async function DetailRekapKelompokPage({
 
   const hargaKelompok = laporan.hargaKelompokFinal ?? laporan.kelompok.hargaKelompok;
   const subtotalKelompok = laporan.jumlahKelompok * hargaKelompok;
-  const feeIzinKelompok = laporan.jumlahIzin * cfg.feeIzinOrtu;
+  const feeIzinKelompok = laporan.jumlahIzin * cfg.feeIzin;
 
   const barisIndividu = laporan.anggotaLaporan
     .filter((a) => a.jumlahIndividu > 0)
@@ -61,7 +62,7 @@ export default async function DetailRekapKelompokPage({
     const anggota = laporan.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
     return sum + a.jumlahIndividu * (anggota?.feeTutor ?? 0);
   }, 0);
-  const feeIzinTutor = laporan.jumlahIzin * cfg.feeIzinTutor;
+  const feeIzinTutor = laporan.jumlahIzin * cfg.feeIzin;
   const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor;
 
   return (
@@ -104,7 +105,7 @@ export default async function DetailRekapKelompokPage({
                     + {barisIndividu.map((b) => `${b.jumlah}x ${b.nama} @${b.harga.toLocaleString("id-ID")}`).join(", ")}
                   </p>
                 )}
-                {laporan.jumlahIzin > 0 && <p>+ {laporan.jumlahIzin}x @Rp {cfg.feeIzinTutor.toLocaleString("id-ID")} (izin)</p>}
+                {laporan.jumlahIzin > 0 && <p>+ {laporan.jumlahIzin}x @Rp {cfg.feeIzin.toLocaleString("id-ID")} (izin)</p>}
               </div>
               <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${laporan.statusBayarTutor === "sudah" ? "bg-[#219653]/10 text-[#219653]" : "bg-[#D34053]/10 text-[#D34053]"}`}>
                 {laporan.statusBayarTutor === "sudah" ? "Sudah dibayar" : "Belum dibayar"}

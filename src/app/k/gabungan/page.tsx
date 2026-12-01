@@ -16,7 +16,6 @@ import { cache } from "react";
 export const dynamic = "force-dynamic";
 
 const MAX_TOKEN = 12;
-const cfg = await getPengaturan();
 
 const getGabungan = cache(async (raw: string) => {
   const tokens = [...new Set(raw.split("-"))];
@@ -87,13 +86,14 @@ export async function generateMetadata({
   searchParams: Promise<{ t?: string }>;
 }): Promise<Metadata> {
   const { t } = await searchParams;
+  const cfg = await getPengaturan();
   const data = await getGabungan(t ?? "");
 
   const noIndex = { index: false, follow: false };
 
   if (!data) return { title: { absolute: "Kwitansi tidak ditemukan" }, robots: noIndex };
 
-  const r = ringkas(data, cfg.feeIzinOrtu);
+  const r = ringkas(data, cfg.feeIzin);
   const title = `Kwitansi ${cfg.namaBimbel} — ${r.nama}, ${r.periode}`;
   const description = `Total tagihan Rp ${r.total.toLocaleString("id-ID")} · ${r.lunas ? "Lunas" : "Belum Lunas"}`;
 
@@ -112,10 +112,11 @@ export default async function KwitansiGabunganPublikPage({
   searchParams: Promise<{ t?: string }>;
 }) {
   const { t } = await searchParams;
+  const cfg = await getPengaturan();
   const data = await getGabungan(t ?? "");
   if (!data) notFound();
 
-  const r = ringkas(data, cfg.feeIzinOrtu);
+  const r = ringkas(data, cfg.feeIzin);
 
   return (
     <main className="min-h-screen bg-gray-2 px-4 py-6">
@@ -130,7 +131,7 @@ export default async function KwitansiGabunganPublikPage({
           namaKelompok={r.nama}
           tutorNama={data.laporan[0].kelompok.tutor.nama}
           periodeLabel={r.periode}
-          items={data.laporan.map((l) => toItemKelompok(l, cfg.feeIzinOrtu))}
+          items={data.laporan.map((l) => toItemKelompok(l, cfg.feeIzin))}
           cfg={cfg}
         />
       )}

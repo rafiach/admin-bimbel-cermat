@@ -25,8 +25,7 @@ export async function savePengaturan(
   const str = (k: string) => String(formData.get(k) ?? "").replace(/\r\n/g, "\n").trim();
 
   const data = {
-    feeIzinOrtu: Number(formData.get("feeIzinOrtu")),
-    feeIzinTutor: Number(formData.get("feeIzinTutor")),
+    feeIzin: Number(formData.get("feeIzin")),
     infoPembayaran: str("infoPembayaran"),
     templatePesanBelumLunas: str("templatePesanBelumLunas"),
     templatePesanLunas: str("templatePesanLunas"),
@@ -36,10 +35,8 @@ export async function savePengaturan(
     penutupKwitansi: str("penutupKwitansi"),
   };
 
-  for (const fee of [data.feeIzinOrtu, data.feeIzinTutor]) {
-    if (!Number.isInteger(fee) || fee < 0) {
-      return { success: false, message: "Fee izin harus berupa angka bulat, minimal 0." };
-    }
+    if (!Number.isInteger(data.feeIzin) || data.feeIzin < 0) {
+    return { success: false, message: "Fee izin harus berupa angka bulat, minimal 0." };
   }
 
   if (!data.namaBimbel || !data.templatePesanBelumLunas || !data.templatePesanLunas) {

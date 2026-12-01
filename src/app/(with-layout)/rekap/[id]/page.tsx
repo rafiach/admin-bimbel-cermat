@@ -17,7 +17,6 @@ const BULAN = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
-const cfg = await getPengaturan();
 
 export default async function DetailLaporanPage({
   params,
@@ -25,6 +24,7 @@ export default async function DetailLaporanPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const cfg = await getPengaturan();
   const laporan = await db.laporanBulanan.findUnique({
     where: { id },
     include: { kelas: { include: { siswa: true, tutor: true } } },
@@ -32,8 +32,8 @@ export default async function DetailLaporanPage({
 
   if (!laporan) notFound();
 
-  const tagihanOrtu = laporan.jumlahHadir * laporan.kelas.biayaOrtu + laporan.jumlahIzin * cfg.feeIzinOrtu;
-  const feeTutor = laporan.jumlahHadir * laporan.kelas.feeTutor + laporan.jumlahIzin * cfg.feeIzinTutor;
+  const tagihanOrtu = laporan.jumlahHadir * laporan.kelas.biayaOrtu + laporan.jumlahIzin * cfg.feeIzin;
+  const feeTutor = laporan.jumlahHadir * laporan.kelas.feeTutor + laporan.jumlahIzin * cfg.feeIzin;
 
   return (
     <>
@@ -69,7 +69,7 @@ export default async function DetailLaporanPage({
               <p className="mt-1 text-lg font-bold text-dark dark:text-white">Rp {feeTutor.toLocaleString("id-ID")}</p>
               <p className="mt-1 text-xs text-dark-6">
                 {laporan.jumlahHadir}x @Rp {laporan.kelas.feeTutor.toLocaleString("id-ID")}
-                {laporan.jumlahIzin > 0 && ` + ${laporan.jumlahIzin}x @Rp ${cfg.feeIzinTutor.toLocaleString("id-ID")} (izin)`}
+                {laporan.jumlahIzin > 0 && ` + ${laporan.jumlahIzin}x @Rp ${cfg.feeIzin.toLocaleString("id-ID")} (izin)`}
               </p>
               <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${laporan.statusBayarTutor === "sudah" ? "bg-[#219653]/10 text-[#219653]" : "bg-[#D34053]/10 text-[#D34053]"}`}>
                 {laporan.statusBayarTutor === "sudah" ? "Sudah dibayar" : "Belum dibayar"}
