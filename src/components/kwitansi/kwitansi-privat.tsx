@@ -21,11 +21,18 @@ export type KwitansiPrivatData = {
     siswa: { nama: string };
     tutor: { nama: string };
   };
+  tambahan: {
+    keterangan: string;
+    menit: number;
+    tagihanOrtu: number;
+  }[];
 };
 
 export function KwitansiPrivat({ laporan, cfg }: { laporan: KwitansiPrivatData; cfg: Pengaturan }) {
   const { kelas } = laporan;
-  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzin);
+  const tambahan = laporan.tambahan.filter((t) => t.tagihanOrtu > 0);
+  const totalTambahan = tambahan.reduce((s,t) => s + t.tagihanOrtu, 0)
+  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzin + totalTambahan);
 
   return (
     <KwitansiFrame subtitle={cfg.subjudulPrivat} cfg={cfg}>
@@ -56,6 +63,12 @@ export function KwitansiPrivat({ laporan, cfg }: { laporan: KwitansiPrivatData; 
               </td>
             </tr>
           )}
+          {tambahan.map((t, i) => (
+            <tr key={i} className="border-b border-stroke">
+              <td className="py-2 text-dark">Tambahan waktu {t.menit} menit — {t.keterangan}</td>
+              <td className="py-2 text-right text-dark">Rp {t.tagihanOrtu.toLocaleString("id-ID")}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
 

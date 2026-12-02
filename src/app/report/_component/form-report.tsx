@@ -6,6 +6,7 @@ import { createLaporan, createLaporanKelompok, type LaporState } from "../action
 import { SearchableSelect } from "@/components/FormElements/combobox";
 import { ConfirmButton } from "@/components/FormElements/confirm-button";
 import { MingguanDatePicker } from "./mingguan-date-picker";
+import { TambahanWaktuFields } from "./tambahan-waktu-fields";
 
 type Kelas = {
   id: string;
@@ -322,6 +323,7 @@ function IndividualForm({ tutorId, kelasList }: { tutorId: string; kelasList: Ke
                 <input type="number" name="jumlahIzin" defaultValue={0} min={0} className={inputClass} />
               </div>
             </div>
+            <TambahanWaktuFields />
           </>
         )}
       </div>
@@ -517,6 +519,7 @@ function KelompokReportForm({ tutorId, kelompokList }: { tutorId: string; kelomp
                   ))}
                 </div>
               </div>
+              <TambahanWaktuFields />
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-dark dark:text-white">No Rekening / E-Wallet (buat pencairan fee)</label>

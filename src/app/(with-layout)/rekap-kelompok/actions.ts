@@ -184,3 +184,24 @@ export async function deleteLaporanKelompok(formData: FormData) {
   revalidatePath("/rekap-kelompok");
   redirect("/rekap-kelompok");
 }
+
+export async function updateHargaTambahanKelompok(formData: FormData) {
+  const laporanKelompokId = formData.get("laporanId") as string;
+  const ids = formData.getAll("tambahanId") as string[];
+  const tagihan = formData.getAll("tagihanOrtu") as string[];
+  const fee = formData.getAll("feeTutor") as string[];
+  await db.$transaction(
+    ids.map((id, i) =>
+      db.laporanTambahanWaktuKelompok.update({
+        where: { id, laporanKelompokId },
+        data: { 
+          tagihanOrtu: Math.max(0, Math.round(Number(tagihan[i]) || 0)), 
+          feeTutor: Math.max(0, Math.round(Number(fee[i]) || 0)) 
+        },
+      }),
+    ),
+  );
+
+  revalidatePath(`/rekap-kelompok/${laporanKelompokId}`);
+  revalidatePath("/rekap-kelompok");
+}

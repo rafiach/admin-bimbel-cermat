@@ -15,7 +15,10 @@ const getKwitansi = cache(async (token: string) => {
 
   const privat = await db.laporanBulanan.findUnique({
     where: { shareToken: token },
-    include: { kelas: { include: { siswa: true, tutor: true } } },
+    include: {
+      kelas: { include: { siswa: true, tutor: true } },
+      tambahan: { select: { keterangan: true, menit: true, tagihanOrtu: true } },
+    },
   });
   if (privat) return { tipe: "privat" as const, laporan: privat };
 
@@ -24,6 +27,7 @@ const getKwitansi = cache(async (token: string) => {
     include: {
       kelompok: { include: { tutor: true, anggota: { include: { siswa: true } } } },
       anggotaLaporan: { include: { siswa: true } },
+      tambahan: { select: { keterangan: true, menit: true, tagihanOrtu: true } },
     },
   });
   if (kelompok) return { tipe: "kelompok" as const, laporan: kelompok };
@@ -45,10 +49,11 @@ export async function generateMetadata({
   const cfg = await getPengaturan();
   const l = data.laporan;
   const nama = data.tipe === "privat" ? data.laporan.kelas.siswa.nama : data.laporan.kelompok.nama;
+  const totalTambahan = data.laporan.tambahan.reduce((s, t) => s + t.tagihanOrtu, 0);
   const total =
-    data.tipe === "privat"
+    (data.tipe === "privat"
       ? tagihanPrivat(data.laporan.jumlahHadir, data.laporan.jumlahIzin, data.laporan.kelas.biayaOrtu, cfg.feeIzin)
-      : hitungKelompok(data.laporan, cfg.feeIzin).totalTagihan;
+      : hitungKelompok(data.laporan, cfg.feeIzin).totalTagihan) + totalTambahan;
 
   const title = `Kwitansi ${cfg.namaBimbel} — ${nama}, ${BULAN[l.bulan - 1]} ${l.tahun}`;
   const description = `Total tagihan Rp ${total.toLocaleString("id-ID")} · ${

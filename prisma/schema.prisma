@@ -140,6 +140,7 @@ model LaporanBulanan {
   jumlahHadir      Int      @map("jumlah_hadir")
   jumlahIzin       Int      @default(0) @map("jumlah_izin")
   norekTutor       String?  @map("norek_tutor")
+  tambahan         LaporanTambahanWaktu[]
   materiDipelajari String?  @map("materi_dipelajari")
   pemahamanMateri  Int      @map("pemahaman_materi")   // 1-5
   keaktifanBelajar Int      @map("keaktifan_belajar")  // 1-5
@@ -215,6 +216,7 @@ model LaporanKelompok {
   jumlahKelompok     Int                      @map("jumlah_kelompok")
   jumlahIzin         Int                      @default(0) @map("jumlah_izin")
   hargaKelompokFinal Int?                     @map("harga_kelompok_final")
+  tambahan           LaporanTambahanWaktuKelompok[]
   materiDipelajari   String?                  @map("materi_dipelajari")
   pemahamanMateri    Int                      @map("pemahaman_materi")
   keaktifanBelajar   Int                      @map("keaktifan_belajar")
@@ -286,4 +288,28 @@ model Pendaftaran {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("pendaftaran")
+}
+
+model LaporanTambahanWaktu {
+  id                String          @id @default(cuid())
+  laporanId         String          @map("laporan_id")
+  keterangan        String
+  menit             Int
+  tagihanOrtu  Int             @default(0) @map("tagihan_ortu")
+  feeTutor     Int             @default(0) @map("fee_tutor")
+  laporan           LaporanBulanan  @relation(fields: [laporanId], references:[id], onDelete: Cascade)
+
+  @@map("laporan_tambahan_waktu")
+}
+
+model LaporanTambahanWaktuKelompok {
+  id                String          @id @default(cuid())
+  laporanKelompokId String          @map("laporan_kelompok_id")
+  keterangan        String
+  menit             Int
+  tagihanOrtu       Int             @default(0) @map("tagihan_ortu")
+  feeTutor          Int             @default(0) @map("fee_tutor")
+  laporan           LaporanKelompok @relation(fields: [laporanKelompokId], references:[id], onDelete: Cascade)
+
+  @@map("laporan_tambahan_waktu_kelompok")
 }

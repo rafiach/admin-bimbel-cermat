@@ -68,3 +68,24 @@ export async function deleteLaporan(formData: FormData) {
   redirect("/rekap");
 }
 
+export async function updateHargaTambahan(formData: FormData) {
+  const laporanId = formData.get("laporanId") as string;
+  const ids = formData.getAll("tambahanId") as string[];
+  const tagihan = formData.getAll("tagihanOrtu") as string[];
+  const fee = formData.getAll("feeTutor") as string[];
+
+  await db.$transaction(
+    ids.map((id, i) =>
+      db.laporanTambahanWaktu.update({
+        where: { id, laporanId },
+        data: {
+          tagihanOrtu: Math.max(0, Math.round(Number(tagihan[i]) || 0)),
+          feeTutor: Math.max(0, Math.round(Number(fee[i]) || 0)),
+        },
+      }),
+    ),
+  );
+
+  revalidatePath(`/rekap/${laporanId}`);
+  revalidatePath("/rekap");
+}

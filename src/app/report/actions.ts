@@ -59,6 +59,7 @@ export async function createLaporan(
   const saranBimbel = formData.get("saranBimbel") as string;
   const mingguKe = Number(formData.get("mingguKe") || 0);
   const partnerRaw = formData.get("partnerKelasIds") as string;
+  const tambahan = parseTambahan(formData.get("tambahanData"));
   const partnerKelasIds = partnerRaw ? JSON.parse(partnerRaw) : [];
 
   const kelasData = await db.kelas.findUnique({ where: { id: kelasId }, select: { tipePeriode: true } });
@@ -122,7 +123,9 @@ export async function createLaporan(
         };
       }
 
-      await tx.laporanBulanan.create({ data });
+      await tx.laporanBulanan.create({
+        data: { ...data, ...(tambahan.length > 0 && { tambahan: { create: tambahan } }) },
+      });
 
       if (partnerKelasIds.length > 0) {
         for (const partnerId of partnerKelasIds) {
@@ -169,6 +172,7 @@ export async function createLaporanKelompok(
   const kelompokData = await db.kelompok.findUnique({ where: { id: kelompokId }, select: { tipePeriode: true } });
   if (!kelompokData) return { success: false, message: "Kelompok tidak ditemukan." };
   const tipePeriode = kelompokData.tipePeriode;
+  const tambahan = parseTambahan(formData.get("tambahanData"));
 
   if (tipePeriode === "bulanan" && (!materiDipelajari?.trim() || !catatanSiswa?.trim() || !saranBimbel?.trim())) {
     return { success: false, message: "Laporan bulanan wajib mengisi materi, catatan siswa, dan saran." };
@@ -244,7 +248,7 @@ export async function createLaporanKelompok(
           })),
         };
       }
-
+      if (tambahan.length > 0) data.tambahan = { create: tambahan };
       await tx.laporanKelompok.create({ data });
     });
   } catch (e: any) {
@@ -500,4 +504,15 @@ export async function updateLaporanKelompok(
   revalidatePath("/");
 
   return { success: true, message: "Laporan kelompok berhasil diperbarui." };
+}
+
+function parseTambahan(raw: FormDataEntryValue | null) {
+  try{
+    const arr = JSON.parse(String(raw ?? []));
+    return (Array.isArray(arr) ? arr : [])
+      .map((t) => ({ keterangan: String(t.keterangan ?? "").trim(), menit: Number(t.menit) }))
+      .filter((t) => t.keterangan && [30,60].includes(t.menit));
+  } catch {
+    return [];
+  }
 }

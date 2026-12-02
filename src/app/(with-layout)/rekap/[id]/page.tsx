@@ -8,6 +8,8 @@ import { KirimWAButton } from "@/components/kwitansi/kirim-wa-button";
 import { waLink } from "@/lib/phone";
 import { labelPeriode, tagihanPrivat } from "@/lib/kwitansi";
 import { getPengaturan } from "@/lib/pengaturan";
+import { TambahanHargaForm } from "@/components/kwitansi/tambahan-harga-form";
+import { updateHargaTambahan } from "../actions";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Detail Laporan" };
@@ -27,13 +29,20 @@ export default async function DetailLaporanPage({
   const cfg = await getPengaturan();
   const laporan = await db.laporanBulanan.findUnique({
     where: { id },
-    include: { kelas: { include: { siswa: true, tutor: true } } },
+    include: { 
+      kelas: { 
+        include: { siswa: true, tutor: true } 
+      }, 
+      tambahan: true 
+    },
   });
 
   if (!laporan) notFound();
 
-  const tagihanOrtu = laporan.jumlahHadir * laporan.kelas.biayaOrtu + laporan.jumlahIzin * cfg.feeIzin;
-  const feeTutor = laporan.jumlahHadir * laporan.kelas.feeTutor + laporan.jumlahIzin * cfg.feeIzin;
+  const totalTambahanTagihan = laporan.tambahan.reduce((s, t) => s + t.tagihanOrtu, 0);
+  const tagihanOrtu = laporan.jumlahHadir * laporan.kelas.biayaOrtu + laporan.jumlahIzin * cfg.feeIzin + totalTambahanTagihan;
+  const totalFeeTambahan = laporan.tambahan.reduce((s, t) => s + t.feeTutor, 0);
+  const feeTutor = laporan.jumlahHadir * laporan.kelas.feeTutor + laporan.jumlahIzin * cfg.feeIzin + totalFeeTambahan;
 
   return (
     <>
@@ -82,6 +91,13 @@ export default async function DetailLaporanPage({
             </div>
           </div>
         </div>
+        <TambahanHargaForm
+          laporanId={laporan.id}
+          items={laporan.tambahan}
+          biayaDasar={laporan.kelas.biayaOrtu}
+          feeDasar={laporan.kelas.feeTutor}
+          action={updateHargaTambahan}
+        />
         <KwitansiPrivat laporan={laporan} cfg={cfg} />
         <div className="print:hidden mx-auto max-w-2xl space-y-2 rounded-[10px] border border-dashed border-stroke bg-white p-4 dark:border-dark-3 dark:bg-gray-dark">
           <p className="text-xs font-medium uppercase tracking-wide text-dark-6">Notes Buat Bimbel</p>

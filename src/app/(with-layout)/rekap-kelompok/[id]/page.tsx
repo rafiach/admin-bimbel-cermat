@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 
-import { updateHargaFinal } from "../actions";
+import { updateHargaFinal, updateHargaTambahanKelompok } from "../actions";
 import { DownloadButton } from "../_component/download-button";
 import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
 import { KwitansiKelompok } from "@/components/kwitansi/kwitansi-kelompok";
@@ -10,6 +10,7 @@ import { waLink } from "@/lib/phone";
 import { linkKwitansi, nomorDariWaLink, pesanKwitansi } from "@/lib/wa-kwitansi";
 import { labelPeriode } from "@/lib/kwitansi";
 import { getPengaturan } from "@/lib/pengaturan";
+import { TambahanHargaForm } from "@/components/kwitansi/tambahan-harga-form";
 
 export const metadata = { title: "Detail Laporan Kelompok" };
 
@@ -32,6 +33,7 @@ export default async function DetailRekapKelompokPage({
     include: {
       kelompok: { include: { tutor: true, anggota: { include: { siswa: true } } } },
       anggotaLaporan: { include: { siswa: true } },
+      tambahan: true
     },
   });
 
@@ -53,17 +55,19 @@ export default async function DetailRekapKelompokPage({
       };
     });
 
-  const totalTagihan = subtotalKelompok + feeIzinKelompok + barisIndividu.reduce((sum, b) => sum + b.subtotal, 0);
+  const totalTambahanTagihan = laporan.tambahan.reduce((s, t) => s + t.tagihanOrtu, 0);
+  const totalTagihan = subtotalKelompok + feeIzinKelompok + barisIndividu.reduce((sum, b) => sum + b.subtotal, 0) + totalTambahanTagihan;
   const namaAnggota = laporan.kelompok.anggota.map((a) => a.siswa.nama).join(" & ");
-
+  
   // Fee tutor kelompok (sama dengan logic di rekap-kelompok/page.tsx)
+  const totalFeeTambahan = laporan.tambahan.reduce((s, t) => s + t.feeTutor, 0);
   const feeTutorKelompok = laporan.jumlahKelompok * laporan.kelompok.feeTutorKelompok;
   const feeTutorIndividu = laporan.anggotaLaporan.reduce((sum, a) => {
     const anggota = laporan.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
     return sum + a.jumlahIndividu * (anggota?.feeTutor ?? 0);
   }, 0);
   const feeIzinTutor = laporan.jumlahIzin * cfg.feeIzin;
-  const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor;
+  const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor + totalFeeTambahan;
 
   return (
 
@@ -118,7 +122,13 @@ export default async function DetailRekapKelompokPage({
             </div>
           </div>
         </div>
-
+        <TambahanHargaForm
+          laporanId={laporan.id}
+          items={laporan.tambahan}
+          biayaDasar={hargaKelompok}
+          feeDasar={laporan.kelompok.feeTutorKelompok}
+          action={updateHargaTambahanKelompok}
+        />
         <KwitansiKelompok laporan={laporan} cfg={cfg} />
 
         {laporan.saranBimbel && (
