@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { ClipboardList, Settings } from "lucide-react";
 import * as Icons from "../icons";
 
 export const NAV_DATA = [
@@ -51,7 +51,13 @@ export const NAV_DATA = [
           },
         ],
       },
-            {
+      {
+        title: "Pendaftaran",
+        url: "/pendaftaran",
+        icon: ClipboardList,
+        items: [],
+      },
+      {
         title: "Pengaturan",
         url: "/setting",
         icon: Settings,

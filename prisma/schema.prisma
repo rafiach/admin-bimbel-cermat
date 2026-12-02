@@ -270,3 +270,20 @@ model Pengaturan {
 
   @@map("pengaturan")
 }
+
+model Pendaftaran {
+  id        String   @id @default(cuid())
+  tipe      String   // "tutor" | "siswa"
+  nama      String
+  noHp      String?  @map("no_hp")
+  alamat    String?
+  jenjang   String?  // khusus tutor
+  sekolah   String?  // khusus siswa
+  kelas     String?  // khusus siswa
+  namaOrtu  String?  @map("nama_ortu") // khusus siswa
+  notes     String?  // kendala belajar (siswa)
+  status    String   @default("baru") // baru | disetujui | ditolak
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("pendaftaran")
+}

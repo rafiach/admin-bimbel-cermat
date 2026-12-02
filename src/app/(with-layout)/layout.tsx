@@ -1,6 +1,7 @@
 import { Header } from "@/components/Layouts/header";
 import { Sidebar } from "@/components/Layouts/sidebar";
 import { auth } from "@/lib/auth/auth";
+import { db } from "@/lib/db";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { type PropsWithChildren } from "react";
@@ -15,10 +16,10 @@ export default async function WithLayout({
   if (!session) {
     redirect("/auth/sign-in");
   }
-
+  const pendaftaranBaru = await db.pendaftaran.count({ where: { status: "baru" } });
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
+      <Sidebar pendaftaranBaru={pendaftaranBaru} />
 
       <div className="w-full min-w-0 bg-gray-2 dark:bg-[#020d1a]">
         <Header />

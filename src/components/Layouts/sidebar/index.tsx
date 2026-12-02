@@ -10,7 +10,7 @@ import { ArrowLeftIcon, ChevronUp } from "./icons";
 import { MenuItem } from "./menu-item";
 import { useSidebarContext } from "./sidebar-context";
 
-export function Sidebar() {
+export function Sidebar({ pendaftaranBaru = 0}: {pendaftaranBaru?: number}) {
   const pathname = usePathname();
   const { setIsOpen, isOpen, isMobile, toggleSidebar } = useSidebarContext();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
@@ -129,6 +129,11 @@ export function Sidebar() {
                           >
                             <item.icon className="size-6 shrink-0" aria-hidden="true" />
                             <span className="truncate">{item.title}</span>
+                            {item.url === "/pendaftaran" && pendaftaranBaru > 0 && (
+                              <span className="ml-auto rounded-full bg-[#F35C2B] px-2 py-0.5 text-xs font-medium text-white">
+                                {pendaftaranBaru}
+                              </span>
+                            )}
                           </MenuItem>
                         )}
                       </li>
