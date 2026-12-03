@@ -32,7 +32,7 @@ export function KwitansiPrivat({ laporan, cfg }: { laporan: KwitansiPrivatData; 
   const { kelas } = laporan;
   const tambahan = laporan.tambahan.filter((t) => t.tagihanOrtu > 0);
   const totalTambahan = tambahan.reduce((s,t) => s + t.tagihanOrtu, 0)
-  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzin + totalTambahan);
+  const total = tagihanPrivat(laporan.jumlahHadir, laporan.jumlahIzin, kelas.biayaOrtu, cfg.feeIzin) + totalTambahan;
 
   return (
     <KwitansiFrame subtitle={cfg.subjudulPrivat} cfg={cfg}>
