@@ -9,6 +9,7 @@ import {
   totalGabunganPrivat,
 } from "@/lib/kwitansi";
 import { getPengaturan } from "@/lib/pengaturan";
+import { tTagihan } from "@/lib/tambahan";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -24,7 +25,11 @@ const getGabungan = cache(async (raw: string) => {
 
   const privat = await db.laporanBulanan.findMany({
     where: { shareToken: { in: tokens } },
-    include: { kelas: { include: { siswa: true, tutor: true } } },
+    include: { 
+      kelas: { 
+        include: { siswa: true, tutor: true } 
+      }, 
+      tambahan: { select: { keterangan: true, menit: true, tagihanOrtu: true } }, },
     orderBy: { createdAt: "asc" },
   });
   if (privat.length > 0) {
@@ -40,6 +45,7 @@ const getGabungan = cache(async (raw: string) => {
     include: {
       kelompok: { include: { tutor: true, anggota: { include: { siswa: true } } } },
       anggotaLaporan: { include: { siswa: true } },
+      tambahan: { select: { keterangan: true, menit: true, tagihanOrtu: true } },
     },
     orderBy: { createdAt: "asc" },
   });
@@ -66,7 +72,7 @@ function ringkas(
     return {
       nama: data.laporan[0].kelas.siswa.nama,
       periode,
-      total: totalGabunganPrivat(items, hargaIzin),
+      total: totalGabunganPrivat(items, hargaIzin) + data.laporan.reduce((s, l) => s + tTagihan(l), 0),
       lunas: items.every((i) => i.statusBayarOrtu === "lunas"),
     };
   }
@@ -75,7 +81,7 @@ function ringkas(
   return {
     nama: data.laporan[0].kelompok.nama,
     periode,
-    total: totalBaris(items.flatMap((i) => i.lines)),
+    total: totalBaris(items.flatMap((i) => i.lines)) + data.laporan.reduce((s, l) => s + tTagihan(l), 0),
     lunas: items.every((i) => i.statusBayarOrtu === "lunas"),
   };
 }
@@ -125,13 +131,18 @@ export default async function KwitansiGabunganPublikPage({
       </div>
 
       {data.tipe === "privat" ? (
-        <KwitansiGabunganPrivat namaSiswa={r.nama} periodeLabel={r.periode} items={data.laporan.map(toItemPrivat)} cfg={cfg} />
+        <KwitansiGabunganPrivat 
+          namaSiswa={r.nama} 
+          periodeLabel={r.periode} 
+          items={data.laporan.map((l) => ({ ...toItemPrivat(l), tambahan: l.tambahan }))}
+          cfg={cfg} 
+        />
       ) : (
         <KwitansiGabunganKelompok
           namaKelompok={r.nama}
           tutorNama={data.laporan[0].kelompok.tutor.nama}
           periodeLabel={r.periode}
-          items={data.laporan.map((l) => toItemKelompok(l, cfg.feeIzin))}
+          items={data.laporan.map((l) => ({ ...toItemKelompok(l, cfg.feeIzin), tambahan: l.tambahan }))}
           cfg={cfg}
         />
       )}

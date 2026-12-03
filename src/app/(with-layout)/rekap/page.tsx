@@ -14,6 +14,7 @@ import { ConfirmButton } from "@/components/FormElements/confirm-button";
 import { resolvePeriode } from "@/lib/periode";
 import { PeriodeNotice } from "@/components/periode-notice";
 import { getPengaturan } from "@/lib/pengaturan";
+import { tFee, tTagihan } from "@/lib/tambahan";
 
 
 export const metadata = { title: "Rekap & Pembayaran" };
@@ -34,13 +35,13 @@ export default async function RekapPage({
 
   const laporan = await db.laporanBulanan.findMany({
     where: { bulan, tahun },
-    include: { kelas: { include: { siswa: true, tutor: true } } },
+    include: { kelas: { include: { siswa: true, tutor: true } }, tambahan: true },
     orderBy: { createdAt: "desc" },
   });
 
   const rows = laporan.map((l) => {
-    const tagihanOrtu = l.jumlahHadir * l.kelas.biayaOrtu + l.jumlahIzin * cfg.feeIzin;
-    const feeTutor = l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzin;
+    const tagihanOrtu = l.jumlahHadir * l.kelas.biayaOrtu + l.jumlahIzin * cfg.feeIzin + tTagihan(l);
+    const feeTutor = l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzin + tFee(l);
     return { ...l, tagihanOrtu, feeTutor };
   });
 

@@ -3,111 +3,44 @@ import Link from "next/link";
 import { StatCard } from "./stat-card";
 import { MarginIcon, TagihanIcon } from "./icons";
 
-export async function BillingCards({
-  bulan,
-  tahun,
-}: {
-  bulan: number;
-  tahun: number;
-}) {
-  const [laporanBulanIni, laporanKelompokBulanIni, carryKelas, carryKelompok, allLaporanKelas, allLaporanKelompok] =
-    await Promise.all([
-      db.laporanBulanan.findMany({ where: { bulan, tahun }, include: { kelas: true } }),
-      db.laporanKelompok.findMany({
-        where: { bulan, tahun },
-        include: { kelompok: { include: { anggota: true } }, anggotaLaporan: true },
-      }),
-      db.laporanBulanan.findMany({
-        where: {
-          statusBayarOrtu: { not: "lunas" },
-          OR: [{ tahun: { lt: tahun } }, { tahun, bulan: { lt: bulan } }],
-        },
-        include: { kelas: true },
-      }),
-      db.laporanKelompok.findMany({
-        where: {
-          statusBayarOrtu: { not: "lunas" },
-          OR: [{ tahun: { lt: tahun } }, { tahun, bulan: { lt: bulan } }],
-        },
-        include: { kelompok: { include: { anggota: true } }, anggotaLaporan: true },
-      }),
-      db.laporanBulanan.findMany({ include: { kelas: true } }),
-      db.laporanKelompok.findMany({
-        include: { kelompok: { include: { anggota: true } }, anggotaLaporan: true },
-      }),
-    ]);
+import { getPengaturan } from "@/lib/pengaturan";
+import { tFee, tTagihan } from "@/lib/tambahan";
 
-  // Tagihan belum lunas periode terpilih
-  const belumLunasKelas = laporanBulanIni
-    .filter((l) => l.statusBayarOrtu !== "lunas")
-    .reduce((sum, l) => sum + l.jumlahHadir * l.kelas.biayaOrtu, 0);
+export async function BillingCards({ bulan, tahun }: { bulan: number; tahun: number }) {
+  const cfg = await getPengaturan();
 
-  const belumLunasKelompok = laporanKelompokBulanIni
-    .filter((l) => l.statusBayarOrtu !== "lunas")
-    .reduce((sum, l) => {
-      const hargaKelompok = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
-      const totalKelompokBaris = l.jumlahKelompok * hargaKelompok;
-      const totalIndividu = l.anggotaLaporan.reduce((s, a) => {
-        const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
-        return s + a.jumlahIndividu * (anggota?.hargaPrivat ?? 0);
-      }, 0);
-      return sum + totalKelompokBaris + totalIndividu;
-    }, 0);
-  const belumLunas = belumLunasKelas + belumLunasKelompok;
+  const [laporanKelas, laporanKelompok] = await Promise.all([
+    db.laporanBulanan.findMany({ where: { bulan, tahun }, include: { kelas: true, tambahan: true } }),
+    db.laporanKelompok.findMany({
+      where: { bulan, tahun },
+      include: { kelompok: { include: { anggota: true } }, anggotaLaporan: true, tambahan: true },
+    }),
+  ]);
 
-  // Margin periode terpilih
-  const marginKelas = laporanBulanIni.reduce((sum, l) => sum + (l.jumlahHadir * l.kelas.biayaOrtu - l.jumlahHadir * l.kelas.feeTutor), 0);
-  const marginKelompok = laporanKelompokBulanIni.reduce((sum, l) => {
-    const hargaKelompok = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
-    const tagihanKelompok = l.jumlahKelompok * hargaKelompok;
-    const feeTutorKelompok = l.jumlahKelompok * l.kelompok.feeTutorKelompok;
-    const { tagihanIndividu, feeTutorIndividu } = l.anggotaLaporan.reduce(
-      (acc, a) => {
-        const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
-        return {
-          tagihanIndividu: acc.tagihanIndividu + a.jumlahIndividu * (anggota?.hargaPrivat ?? 0),
-          feeTutorIndividu: acc.feeTutorIndividu + a.jumlahIndividu * (anggota?.feeTutor ?? 0),
-        };
-      },
-      { tagihanIndividu: 0, feeTutorIndividu: 0 },
-    );
-    return sum + (tagihanKelompok - feeTutorKelompok) + (tagihanIndividu - feeTutorIndividu);
-  }, 0);
-  const totalMargin = marginKelas + marginKelompok;
+  const hitungKelas = (l: (typeof laporanKelas)[number]) => ({
+    tagihan: l.jumlahHadir * l.kelas.biayaOrtu + l.jumlahIzin * cfg.feeIzin + tTagihan(l),
+    fee: l.jumlahHadir * l.kelas.feeTutor + l.jumlahIzin * cfg.feeIzin + tFee(l),
+  });
 
-  // Carry-over
-  const carryKelasAmt = carryKelas.reduce((sum, l) => sum + l.jumlahHadir * l.kelas.biayaOrtu, 0);
-  const carryKelompokAmt = carryKelompok.reduce((sum, l) => {
-    const hargaKelompok = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
-    const totalKelompokBaris = l.jumlahKelompok * hargaKelompok;
-    const totalIndividu = l.anggotaLaporan.reduce((s, a) => {
-      const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
-      return s + a.jumlahIndividu * (anggota?.hargaPrivat ?? 0);
-    }, 0);
-    return sum + totalKelompokBaris + totalIndividu;
-  }, 0);
-  const carryOver = carryKelasAmt + carryKelompokAmt;
+  const hitungKelompok = (l: (typeof laporanKelompok)[number]) => {
+    const harga = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
+    let tagihan = l.jumlahKelompok * harga + l.jumlahIzin * cfg.feeIzin + tTagihan(l);
+    let fee = l.jumlahKelompok * l.kelompok.feeTutorKelompok + l.jumlahIzin * cfg.feeIzin + tFee(l);
+    for (const a of l.anggotaLaporan) {
+      const ang = l.kelompok.anggota.find((x) => x.siswaId === a.siswaId);
+      tagihan += a.jumlahIndividu * (ang?.hargaPrivat ?? 0);
+      fee += a.jumlahIndividu * (ang?.feeTutor ?? 0);
+    }
+    return { tagihan, fee };
+  };
 
-  // Margin total sepanjang waktu
-  const marginAllKelas = allLaporanKelas.reduce((sum, l) => sum + (l.jumlahHadir * l.kelas.biayaOrtu - l.jumlahHadir * l.kelas.feeTutor), 0);
-  const marginAllKelompok = allLaporanKelompok.reduce((sum, l) => {
-    const hargaKelompok = l.hargaKelompokFinal ?? l.kelompok.hargaKelompok;
-    const tagihanKelompok = l.jumlahKelompok * hargaKelompok;
-    const feeTutorKelompok = l.jumlahKelompok * l.kelompok.feeTutorKelompok;
-    const { tagihanIndividu, feeTutorIndividu } = l.anggotaLaporan.reduce(
-      (acc, a) => {
-        const anggota = l.kelompok.anggota.find((ag) => ag.siswaId === a.siswaId);
-        return {
-          tagihanIndividu: acc.tagihanIndividu + a.jumlahIndividu * (anggota?.hargaPrivat ?? 0),
-          feeTutorIndividu: acc.feeTutorIndividu + a.jumlahIndividu * (anggota?.feeTutor ?? 0),
-        };
-      },
-      { tagihanIndividu: 0, feeTutorIndividu: 0 },
-    );
-    return sum + (tagihanKelompok - feeTutorKelompok) + (tagihanIndividu - feeTutorIndividu);
-  }, 0);
-  const totalMarginAll = marginAllKelas + marginAllKelompok;
+  const belumLunas =
+    laporanKelas.filter((l) => l.statusBayarOrtu !== "lunas").reduce((s, l) => s + hitungKelas(l).tagihan, 0) +
+    laporanKelompok.filter((l) => l.statusBayarOrtu !== "lunas").reduce((s, l) => s + hitungKelompok(l).tagihan, 0);
 
+  const totalMargin =
+    laporanKelas.reduce((s, l) => { const h = hitungKelas(l); return s + h.tagihan - h.fee; }, 0) +
+    laporanKelompok.reduce((s, l) => { const h = hitungKelompok(l); return s + h.tagihan - h.fee; }, 0);
   const bulanLabel = new Date(tahun, bulan - 1, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
 
   return (

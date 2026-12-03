@@ -13,6 +13,7 @@ import { ConfirmButton } from "@/components/FormElements/confirm-button";
 import { resolvePeriode } from "@/lib/periode";
 import { PeriodeNotice } from "@/components/periode-notice";
 import { getPengaturan } from "@/lib/pengaturan";
+import { tFee, tTagihan } from "@/lib/tambahan";
 
 export const metadata = { title: "Rekap Kelompok" };
 
@@ -34,7 +35,7 @@ export default async function RekapKelompokPage({
 
   const laporan = await db.laporanKelompok.findMany({
     where: { bulan, tahun },
-    include: { kelompok: { include: { tutor: true, anggota: { include: { siswa: true } } } }, anggotaLaporan: true },
+    include: { kelompok: { include: { tutor: true, anggota: { include: { siswa: true } } } }, anggotaLaporan: true, tambahan: true },
     orderBy: { createdAt: "desc" },
   });
 
@@ -54,8 +55,8 @@ export default async function RekapKelompokPage({
     }, 0);
     const feeIzinTutor = l.jumlahIzin * cfg.feeIzin;
 
-    const totalTagihan = totalKelompok + totalIndividu + feeIzinKelompok;
-    const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor;
+    const totalTagihan = totalKelompok + totalIndividu + feeIzinKelompok + tTagihan(l);
+    const totalFeeTutor = feeTutorKelompok + feeTutorIndividu + feeIzinTutor + tFee(l);
 
     return { ...l, totalTagihan, totalFeeTutor };
   });

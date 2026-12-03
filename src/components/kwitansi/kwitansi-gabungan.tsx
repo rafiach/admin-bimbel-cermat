@@ -6,6 +6,8 @@ import {
 } from "@/lib/kwitansi";
 import { Info, KwitansiFrame, RekapBelajar, TotalTagihan } from "./kwitansi-parts";
 import { Pengaturan } from "@/lib/pengaturan-default";
+import { tTagihan } from "@/lib/tambahan";
+type TambahanKwitansi = { keterangan: string; menit: number; tagihanOrtu: number };
 
 function terbaru<T extends { createdAt: string }>(items: T[]) {
   return items.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
@@ -22,15 +24,15 @@ export function KwitansiGabunganPrivat({
 }: {
   namaSiswa: string;
   periodeLabel: string;
-  items: ItemGabunganPrivat[];
+  items: (ItemGabunganPrivat & { tambahan: TambahanKwitansi[] })[];
   cfg: Pengaturan;
 }) {
   if (items.length === 0) return null;
 
-  const total = items.reduce(
-    (s, i) => s + tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzin),
-    0,
-  );
+  const total =
+    items.reduce((s, i) => s + tagihanPrivat(i.jumlahHadir, i.jumlahIzin, i.biayaOrtu, cfg.feeIzin), 0) +
+    items.reduce((s, i) => s + tTagihan(i), 0);
+
   const lunas = items.every((i) => i.statusBayarOrtu === "lunas");
   const terakhir = terbaru(items);
 
@@ -63,6 +65,18 @@ export function KwitansiGabunganPrivat({
               </td>
             </tr>
           ))}
+          {items.flatMap((i) =>
+            i.tambahan
+              .filter((t) => t.tagihanOrtu > 0)
+              .map((t, idx) => (
+                <tr key={`${i.id}-t${idx}`} className="border-b border-stroke">
+                  <td className="py-2 text-dark">{i.tutorNama}</td>
+                  <td className="py-2 text-dark">Tambahan waktu — {t.keterangan}</td>
+                  <td className="py-2 text-center text-dark">{t.menit} mnt</td>
+                  <td className="py-2 text-right text-dark">Rp {t.tagihanOrtu.toLocaleString("id-ID")}</td>
+                </tr>
+              )),
+          )}
         </tbody>
       </table>
 
@@ -87,13 +101,13 @@ export function KwitansiGabunganKelompok({
   namaKelompok: string;
   tutorNama: string;
   periodeLabel: string;
-  items: ItemGabunganKelompok[];
+  items: (ItemGabunganKelompok & { tambahan: TambahanKwitansi[] })[];
   cfg: Pengaturan;
 }) {
   if (items.length === 0) return null;
 
   const lines = items.flatMap((i) => i.lines);
-  const total = totalBaris(lines);
+  const total = totalBaris(lines) + items.reduce((s, i) => s + tTagihan(i), 0);
   const lunas = items.every((i) => i.statusBayarOrtu === "lunas");
   const terakhir = terbaru(items);
 
@@ -123,6 +137,17 @@ export function KwitansiGabunganKelompok({
               </td>
             </tr>
           ))}
+          {items.flatMap((i) =>
+            i.tambahan
+              .filter((t) => t.tagihanOrtu > 0)
+              .map((t, idx) => (
+                <tr key={`${i.id}-t${idx}`} className="border-b border-stroke">
+                  <td className="py-2 text-dark">Tambahan waktu {t.menit} menit — {t.keterangan}</td>
+                  <td className="py-2 text-center text-dark">1x</td>
+                  <td className="py-2 text-right text-dark">Rp {t.tagihanOrtu.toLocaleString("id-ID")}</td>
+                </tr>
+              )),
+          )}
         </tbody>
       </table>
 

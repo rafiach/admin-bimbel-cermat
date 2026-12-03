@@ -87,5 +87,6 @@ export async function updateHargaTambahan(formData: FormData) {
   );
 
   revalidatePath(`/rekap/${laporanId}`);
+  revalidatePath("/rekap/gabungan")
   revalidatePath("/rekap");
 }

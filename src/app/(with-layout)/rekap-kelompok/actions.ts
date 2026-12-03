@@ -56,6 +56,7 @@ export async function toggleBayarTutorKelompok(formData: FormData) {
 
   revalidatePath("/rekap-kelompok");
   revalidatePath(`/rekap-kelompok/${id}`);
+  revalidatePath("/rekap-kelompok/gabungan");
 }
 
 export async function updateHargaFinal(formData: FormData) {
@@ -68,6 +69,7 @@ export async function updateHargaFinal(formData: FormData) {
   });
 
   revalidatePath(`/rekap-kelompok/${id}`);
+  revalidatePath("/rekap-kelompok/gabungan");
 }
 
 export async function updateLaporanKelompok(_prevState: LaporState, formData: FormData): Promise<LaporState> {
