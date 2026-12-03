@@ -36,7 +36,7 @@ const RATING_FIELDS = [
   { name: "kedisiplinan", label: "Kedisiplinan" },
 ];
 
-const DEFAULT_RATING = 3;
+const DEFAULT_RATING = 4;
 
 const ASSESSMENT_DEFAULTS = {
   pemahamanMateri: DEFAULT_RATING,
